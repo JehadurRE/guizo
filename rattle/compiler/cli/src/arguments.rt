@@ -145,7 +145,9 @@ option of theorem, and of verdict with no --image:
 `ulimit -s` sets the size of the main thread's stack, and of each thread that names no size. If it
 exceeds memory and swap, the main thread may use all of those, and the others get --stack-size. If
 Linux refuses a size, all get --stack-size or less. An executable that runs out of stack, even as it
-starts, or of table space stops with SIGTRAP and no message, unless memory runs out first. If
+starts, writes a line to standard error naming the stack limit, and stops with SIGTRAP. Running out
+of heap writes a line naming the heap instead, and running out of table space a generic line that
+names neither. If
 `ulimit -v` or `ulimit -d` is less than the table space, Linux kills it with SIGSEGV.";
 
 #[derive(Clone, Copy)]

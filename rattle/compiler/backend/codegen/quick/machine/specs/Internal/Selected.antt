@@ -76,7 +76,7 @@ checking own =
     [ plain (
         Inst.Op Coding.Plain
           (Operation-Op.AluTo AluOp.Cmp Width.W64 (Rm.Reg (register own)) (register 15))),
-      branch_to Cond.L (Symbols.Runtime Runtime.Overflow) ]
+      branch_to Cond.L (Symbols.Runtime Runtime.StackOverflow) ]
 
 abbrev pub aiming_below : (bytes : ℕ) → Line
 aiming_below bytes = plain (

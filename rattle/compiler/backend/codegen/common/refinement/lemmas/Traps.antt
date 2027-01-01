@@ -61,7 +61,7 @@ mod _ (scene : Scene) (Goal : State (processor_of scene) → Type 0) (callee : V
   abbrev pub RunsOut : Tree (Op ⊕ Call) Value → Type 0
   RunsOut tree =
       (now : State (processor_of scene))
-      → pc scene now.cpu ≡ scene.linked.address (Symbol.Runtime Runtime.Overflow)
+      → pc scene now.cpu ≡ scene.linked.address (Symbol.Runtime Runtime.StackOverflow)
       → now.thread ≡ resumed tree callers
       → Reaches (processor_of scene) scene.host.setting Goal now
 
@@ -96,7 +96,7 @@ pub overflows_at_call :
     (arguments : List Value) (ty : Concrete) {then : Caller} {callers : List Caller}
     (now : State (processor_of scene))
     → now.thread ≡ at_node (op (inr (Invocation.call callee arguments ty)) then) callers
-    → pc scene now.cpu ≡ scene.linked.address (Symbol.Runtime Runtime.Overflow)
+    → pc scene now.cpu ≡ scene.linked.address (Symbol.Runtime Runtime.StackOverflow)
     → Reaches (processor_of scene) scene.host.setting Goal now
 overflows_at_call scene callee arguments ty {then} {callers} _ is_calling is_at =
     let program = program_in scene.host.setting in

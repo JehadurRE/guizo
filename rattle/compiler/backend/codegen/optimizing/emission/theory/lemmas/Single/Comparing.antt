@@ -31,7 +31,7 @@ compare number =
     operation (Op.Alu AluOp.Cmp Width.W64 (register number) (Rm.Reg (register limit_register)))
 
 abbrev pub abort_if_less : Line
-abort_if_less = branch_to Cond.L (symbol (Symbol.Runtime Runtime.Overflow))
+abort_if_less = branch_to Cond.L (symbol (Symbol.Runtime Runtime.StackOverflow))
 
 -- The register has `word` less `amount`.
 pub comparing_leads :
@@ -52,7 +52,7 @@ comparing_leads {it} {readable} {writable} {Goal} line number word amount limit 
       compares_here (by_stub, branches) fits has_limit has_difference (low, small, near) rest =
     let flags = compared (core.gpr number) (core.gpr limit_register) in
     let tested : Core = set_flags core flags in
-    let abort = it.linked.address (Symbol.Runtime Runtime.Overflow) in
+    let abort = it.linked.address (Symbol.Runtime Runtime.StackOverflow) in
     let stays : by_stub && false ≡ false = grind_qf only in
     let by_answer : (is_less : Bool)
         → ltb word (limit + amount) ≡ is_less

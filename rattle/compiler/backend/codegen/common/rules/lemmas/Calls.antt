@@ -763,7 +763,7 @@ mod _ (this : Activation) {points : Points this.mid} {mir : Bool} {now : MirStat
         → length words ≡ length callee.parameters
         → IsReadyFor this.frame callee words callee.action (may_read this.scene now) bytes
         → destination this.frame callee words callee.action bytes
-          ≡ this.scene.linked.address (Symbol.Runtime Runtime.Overflow)
+          ≡ this.scene.linked.address (Symbol.Runtime Runtime.StackOverflow)
         → Ends this points mir now bytes (call number words next)
   by_overflowing target arguments ty laid_out is_calling jumps goes_on counted is_ready overflows =
       let it = this.scene.names.callee number in

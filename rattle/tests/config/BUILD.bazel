@@ -249,6 +249,40 @@ logic_test(
     ]
 ]
 
+# Heap exhaustion dies by SIGTRAP like a stack overflow, and each names only its own limit on
+# standard error. The script also runs a program that finishes, which writes neither line.
+program_test(
+    name = "heap_exhaustion",
+    srcs = ["heap_exhaustion.rt"],
+    interpret = False,
+    proved = False,
+    root = "heap_exhaustion.rt",
+    status = OVERFLOWED,
+    ulimits = ["-v 1000000"],
+    deps = ["//library/std"],
+)
+
+sh_test(
+    name = "overflow_messages_test",
+    size = "small",
+    srcs = ["overflow_messages.sh"],
+    args = [
+        "$(rootpath :heap_exhaustion)",
+        "$(rootpath :heap_exhaustion.baseline)",
+        "$(rootpath :in_main_overflows)",
+        "$(rootpath :in_main_overflows.baseline)",
+        "$(rootpath :in_main_finishes)",
+    ],
+    data = [
+        ":heap_exhaustion",
+        ":heap_exhaustion.baseline",
+        ":in_main_finishes",
+        ":in_main_overflows",
+        ":in_main_overflows.baseline",
+    ],
+    tags = ["runs_program"],
+)
+
 sh_test(
     name = "checked_test",
     size = "small",

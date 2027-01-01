@@ -68,8 +68,12 @@ pub record StartsAtLabel (coroutine : Coroutine) : Type 0 where
   pub is_first : coroutine.function.body ≡ (Mir.label 0 ⨾ rest)
   pub is_counted : 0 < coroutine.label_count
 
+-- Heap and stack exhaustion get their own routines, which name the limit on standard error. The
+-- other overflows, such as table space, share the generic one, which names neither.
 abbrev pub trap_for : Mir.AbortKind → Runtime
 trap_for Mir.user_abort = Runtime.Panic
+trap_for Mir.heap_overflow = Runtime.HeapOverflow
+trap_for Mir.stack_overflow = Runtime.StackOverflow
 trap_for _ = Runtime.Overflow
 
 mod _ (plan : Plan) where

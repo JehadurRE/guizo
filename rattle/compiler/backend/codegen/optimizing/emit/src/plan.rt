@@ -113,7 +113,9 @@ fn need_for(target: Target) -> Need
     ensures { result ≡ need_of (action_of target) }
 {
     match target {
-        Target::Symbol(Symbol::Runtime(Runtime::Panic | Runtime::Overflow)) => Need::Trap,
+        Target::Symbol(Symbol::Runtime(
+            Runtime::Panic | Runtime::Overflow | Runtime::HeapOverflow | Runtime::StackOverflow,
+        )) => Need::Trap,
         Target::Symbol(Symbol::Function(_)) | Target::Descriptor | Target::Code => Need::Function,
         Target::Symbol(_) => Need::Routine,
         _ => Need::Nothing,

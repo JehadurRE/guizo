@@ -15,7 +15,7 @@ from Rattle.linux.specs.Lemmas.Clock use Clock
 from Rattle.object.types use
     FirstLocal, LoadAddress, LocalsAlign, LocalsEnd, LocalsStart, symbol-Runtime as Runtime,
     symbol-Symbol as Symbol, symbol-Symbol as Symbols
-from Rattle.runtime.specs.Object use breakpoint
+from Rattle.runtime.specs.Object use heap_overflow_code, overflow_code, stack_overflow_code
 from Rattle.runtime.specs.Routines use
     MapCode, RemapCode, ReportCode, SpawnCode, UnmapCode, WaitCode, WakeCode
 from Rattle.runtime.specs.Vdso use CallCode
@@ -75,7 +75,15 @@ settings_address linked = linked.address (Symbols.Runtime Runtime.Settings)
 -- Each routine is at its symbol's address.
 pub record HasRoutines (linked : Linked) (system_call_id : String → ℕ) (reserve : ℕ) : Type 0 where
   pub overflow :
-      HasText linked.text (linked.address (Symbols.Runtime Runtime.Overflow)) breakpoint.bytes
+      HasText linked.text (linked.address (Symbols.Runtime Runtime.Overflow)) overflow_code.bytes
+  pub heap_overflow :
+      HasText linked.text
+        (linked.address (Symbols.Runtime Runtime.HeapOverflow))
+        heap_overflow_code.bytes
+  pub stack_overflow :
+      HasText linked.text
+        (linked.address (Symbols.Runtime Runtime.StackOverflow))
+        stack_overflow_code.bytes
   pub panic : HasFragment linked (linked.address (Symbols.Runtime Runtime.Panic)) (Is Ud2)
   pub map :
       HasFragment linked (linked.address (Symbols.Runtime Runtime.MapPages)) (MapCode (pos reserve))

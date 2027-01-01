@@ -201,7 +201,7 @@ mod _ (it : Wrapper) where
       ▹ Is (Shift Shl R11)
       ▹ Is (Mov Rcx (Reg R10))
       ▹ Is (Alu Cmp R11 (Reg R15))
-      ▹ RefersToSymbol (JumpIf Less) (Symbol.Runtime Runtime.Overflow)
+      ▹ RefersToSymbol (JumpIf Less) (Symbol.Runtime Runtime.StackOverflow)
       ▹ Binds finished
 
   abbrev pub LowerAll : List Home → Fragment

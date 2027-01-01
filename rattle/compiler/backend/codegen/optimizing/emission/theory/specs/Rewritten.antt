@@ -149,7 +149,7 @@ mod _ (names : Names) (pauses : ℕ → Bool) where
 abbrev pub abort_below_limit : (number : ℕ) → List Line
 abort_below_limit number =
     [ operation (Op.Alu AluOp.Cmp Width.W64 (register number) (Rm.Reg (register 15))),
-      branch_to Cond.L (symbol (Symbol.Runtime Runtime.Overflow)) ]
+      branch_to Cond.L (symbol (Symbol.Runtime Runtime.StackOverflow)) ]
 
 -- The callee returns here, so the frame has to stand and to end above the limit.
 abbrev pub comes_back : Action → Bool

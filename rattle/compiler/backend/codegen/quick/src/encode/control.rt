@@ -171,7 +171,7 @@ where
     out.op(8, 0x39, R15, direct(own));
     out.byte(0x0F);
     out.byte(0x8C);
-    out.refer(Field::Near, Symbol::Runtime(Runtime::Overflow));
+    out.refer(Field::Near, Symbol::Runtime(Runtime::StackOverflow));
 }
 
 #[inline(always)]

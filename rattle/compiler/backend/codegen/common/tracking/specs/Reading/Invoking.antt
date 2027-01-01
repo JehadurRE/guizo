@@ -109,7 +109,7 @@ mod _ (it : Activation) (routine : Routine) (arguments : List Value) where
             ≡ some (destination it.frame row words row.action bytes))
           × Sends it now bytes routine arguments row.parameters words address)
         ⊎ (destination it.frame row words row.action bytes
-            ≡ it.scene.linked.address (Symbol.Runtime Runtime.Overflow))
+            ≡ it.scene.linked.address (Symbol.Runtime Runtime.StackOverflow))
 
   -- The callee gave these words back.
   pub record AreReturned (row : Callee) (words : List ℕ) (address : ℕ) (value : Value)

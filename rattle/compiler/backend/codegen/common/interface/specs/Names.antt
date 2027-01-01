@@ -77,6 +77,8 @@ may_overflow _ = false
 abbrev pub is_trap : Action → Bool
 is_trap (to_symbol (Symbol.Runtime Runtime.Panic)) = true
 is_trap (to_symbol (Symbol.Runtime Runtime.Overflow)) = true
+is_trap (to_symbol (Symbol.Runtime Runtime.HeapOverflow)) = true
+is_trap (to_symbol (Symbol.Runtime Runtime.StackOverflow)) = true
 is_trap _ = false
 
 -- An atomic's words are the address and then its operands.

@@ -219,7 +219,7 @@ impl<'a> Codegen<'a> {
         self.emit(Alu(AluOp::Cmp, to, Reg(R15)));
         self.asm.refer(
             RelativeOp::JumpIf(Condition::Less),
-            Symbol::Runtime(Runtime::Overflow),
+            Symbol::Runtime(Runtime::StackOverflow),
         );
         self.emit(Mov(Rsp, Reg(to)));
     }
@@ -232,7 +232,7 @@ impl<'a> Codegen<'a> {
         self.emit(Alu(AluOp::Cmp, Rsp, Reg(R15)));
         self.asm.refer(
             RelativeOp::JumpIf(Condition::Less),
-            Symbol::Runtime(Runtime::Overflow),
+            Symbol::Runtime(Runtime::StackOverflow),
         );
     }
 

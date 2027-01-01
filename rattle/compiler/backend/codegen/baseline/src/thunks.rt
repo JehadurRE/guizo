@@ -249,7 +249,7 @@ fn open_frame(asm: &mut Assembler, function: &Function<'_>)
     ));
     asm.emit(Lea(Rsp, bottom));
     asm.emit(Alu(AluOp::Cmp, Rsp, Reg(R15)));
-    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::Overflow));
+    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::StackOverflow));
 }
 
 fn save_words(asm: &mut Assembler, function: &Function<'_>)

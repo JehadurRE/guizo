@@ -11,9 +11,9 @@ from Rattle.base.specs.Text use Text
 from Rattle.object.specs.Code use Code
 from Rattle.object.specs.Object use Definition, Object, symbol_of
 from Rattle.object.types use
-    IgnoreAction, MapPages, Overflow, Panic, RemapPages, Settings, Spawn, Start, SystemCall,
-    UnmapPages, Wait, Wake, contents-Contents as Kinds, symbol-Runtime as Runtime,
-    symbol-Symbol as Symbol, symbol-Symbol as Symbols
+    HeapOverflow, IgnoreAction, MapPages, Overflow, Panic, RemapPages, Settings, Spawn,
+    StackOverflow, Start, SystemCall, UnmapPages, Wait, Wake, contents-Contents as Kinds,
+    symbol-Runtime as Runtime, symbol-Symbol as Symbol, symbol-Symbol as Symbols
 from Rattle.runtime.specs.Inputs use IsInputBounds
 from Rattle.runtime.specs.Launch use StartCode
 from Rattle.runtime.specs.Routines use
@@ -27,9 +27,9 @@ from RattleLemmas.Text use codes
 from RattleLinux.Row use routine_of
 from RattleLinux.SystemCalls use Entry, allowed
 from native.Bool use eqb
-from native.List use replicate
+from native.List use length, replicate
 from std.Bool use Bool, cond, false, true
-from std.List use List, [], ◌∷◌
+from std.List use List, [], ◌++◌, ◌∷◌
 from std.Path use ◌≡◌
 
 pub record IsRoutineOf (name : Runtime) (fragment : Fragment) (it : Definition) : Type 0 where
@@ -81,8 +81,32 @@ HasReport wanted definitions = wanted (item_id [ codes "report" ]) ≡ true → 
 abbrev pub ignore_action : Code
 ignore_action = record { bytes = 1 ∷ replicate 31 0; relocations = [] }
 
-abbrev pub breakpoint : Code
-breakpoint = record { bytes = [ 0xCC, 0x0F, 0x0B ]; relocations = [] }
+-- Writes the message to standard error, then traps. It uses no stack and allocates nothing, so it
+-- works when either is exhausted: `mov edi, 2; lea rsi, [rip + 28]; mov edx, length;` then a
+-- `write` loop that retries after a partial write and gives up on an error, then `int3; ud2`, then
+-- the message itself. The length fits in one byte.
+abbrev pub message_code : List ℕ → Code
+message_code message = record {
+  bytes =
+      [ 0xBF, 2, 0, 0, 0, 0x48, 0x8D, 0x35, 28, 0, 0, 0, 0xBA, length message, 0, 0, 0,
+        0xB8, 1, 0, 0, 0, 0x0F, 0x05, 0x48, 0x85, 0xC0, 0x7E, 8, 0x48, 0x01, 0xC6,
+        0x48, 0x29, 0xC2, 0x75, 0xEC, 0xCC, 0x0F, 0x0B ]
+      ++ message;
+  relocations = [];
+}
+
+-- For a limit that is neither heap nor stack, such as table space. It names neither, so it can't
+-- be mistaken for either of those.
+abbrev pub overflow_code : Code
+overflow_code = message_code (codes "rattle: a resource limit was reached; aborting\n")
+
+abbrev pub heap_overflow_code : Code
+heap_overflow_code = message_code (codes
+    "rattle: out of memory: heap exhausted; raise the memory limit (ulimit -v or ulimit -d) or make more memory available\n")
+
+abbrev pub stack_overflow_code : Code
+stack_overflow_code = message_code (codes
+    "rattle: stack overflow: stack limit reached; raise ulimit -s, or link with a larger --stack-size (stack_size in rattle_binary)\n")
 
 -- Four words, scratch bytes, and then the space for tables.
 abbrev pub IsSettings : (tables : ℕ) → Definition → Type 0
@@ -105,7 +129,9 @@ pub record IsRuntime (wanted : ℕ → Bool) (main : Symbol) (defaults : Runtime
         main defaults.stack_size tables
         (pos reserve)
         (FillsTables ids holes))
-  pub overflow : Provides object Overflow (Contains breakpoint)
+  pub overflow : Provides object Overflow (Contains overflow_code)
+  pub heap_overflow : Provides object HeapOverflow (Contains heap_overflow_code)
+  pub stack_overflow : Provides object StackOverflow (Contains stack_overflow_code)
   pub panic : Provides object Panic (Is Ud2)
   pub map : Provides object MapPages (MapCode (pos reserve))
   pub unmap : Provides object UnmapPages UnmapCode

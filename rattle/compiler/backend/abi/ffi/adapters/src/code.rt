@@ -156,7 +156,7 @@ impl<'a> Adapter<'a> {
 
         // This is signed, so it also catches a frame that would start below address 0.
         self.emit(Alu(Cmp, Rax, Reg(R15)));
-        self.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::Overflow));
+        self.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::StackOverflow));
         self.emit(Mov(Rsp, Reg(Rax)));
         Some(())
     }

@@ -136,7 +136,10 @@ fn may_end_at(symbol: Symbol) -> bool
 {
     matches!(
         symbol,
-        Symbol::Function(_) | Symbol::Runtime(Runtime::Panic | Runtime::Overflow)
+        Symbol::Function(_)
+            | Symbol::Runtime(
+                Runtime::Panic | Runtime::Overflow | Runtime::HeapOverflow | Runtime::StackOverflow,
+            )
     )
 }
 

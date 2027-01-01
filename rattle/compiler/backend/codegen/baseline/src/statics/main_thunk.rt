@@ -36,7 +36,7 @@ fn start_and_jump(asm: &mut Assembler, main: ItemId, items: &[ItemId])
 {
     asm.emit(Alu(AluOp::Sub, Rsp, Imm(8)));
     asm.emit(Alu(AluOp::Cmp, Rsp, Reg(R15)));
-    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::Overflow));
+    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::StackOverflow));
 
     start_all(asm, items);
 

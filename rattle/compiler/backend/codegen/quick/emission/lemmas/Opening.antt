@@ -177,7 +177,7 @@ mod _ (it : Call) where
         (Inst.Op Coding.Plain (Op.AluTo AluOp.Cmp Width.W64 (Rm.Reg (register own)) (register 15)))
 
   abbrev abort_if_less : Line
-  abort_if_less = branch_to Cond.L (Symbol.Runtime Runtime.Overflow)
+  abort_if_less = branch_to Cond.L (Symbol.Runtime Runtime.StackOverflow)
 
   abbrev limit : ℕ
   limit = (entry_core it).gpr 15
@@ -351,7 +351,7 @@ mod _ (it : Call) where
           let laid = it.setup.is_allocated.is_laid_out in
           let flags = compared (core.gpr own) (core.gpr 15) in
           let tested : Core = set_flags core flags in
-          let abort = it.linked.address (Symbol.Runtime Runtime.Overflow) in
+          let abort = it.linked.address (Symbol.Runtime Runtime.StackOverflow) in
           let next = it.behaves.address (suc (suc line)) in
           let (by_stub, branches) =
             it.behaves.each (suc line) abort_if_less

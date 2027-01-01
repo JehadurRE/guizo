@@ -40,7 +40,8 @@ A function with any of these overflows as it starts, which the theorem allows. `
 - A value that is written in several steps to one of its own operands.
 - A type that the program lacks, a frame of 1 GiB or more, or MIR too ill formed to compile.
 
-`with_witness` and a generic method of a `dyn` overflow where they are reached, and aren't listed. All of these end with a silent `SIGTRAP`, as a full stack or heap does. A function with no MIR is an error if compiled code needs it. One that calls through an impl that the front end left out overflows too, but its MIR faults there. If a program has infinitely many instances, compiling it never ends.
+`with_witness` and a generic method of a `dyn` overflow where they are reached, and aren't listed. All of these end with `SIGTRAP`, after a generic line on standard error that names neither heap nor
+stack. A full stack and a full heap end the same way, each with its own line naming that limit. A function with no MIR is an error if compiled code needs it. One that calls through an impl that the front end left out overflows too, but its MIR faults there. If a program has infinitely many instances, compiling it never ends.
 
 ## What is trusted
 

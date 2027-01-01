@@ -124,7 +124,7 @@ fn run_program(
     run_main(asm, main, reserve, fills);
 
     asm.bind(failed);
-    asm.refer(Jump, Symbol::Runtime(Runtime::Overflow));
+    asm.refer(Jump, Symbol::Runtime(Runtime::StackOverflow));
 }
 
 pub fn record_settings(asm: &mut Assembler, tables: u64)

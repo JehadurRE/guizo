@@ -233,7 +233,10 @@ To add a destructor, implement `fn drop(&mut self) { .. }`. The compiler drops e
 
 ### Panics abort
 
-There is no unwinding, so a panic kills the process with `SIGILL` without running any destructors. Most of the library's panics print a message to standard error, but `panic!` and `assert!` generally only do so in crates that use the Rust dialect. A stack overflow silently kills the process with `SIGTRAP`.
+There is no unwinding, so a panic kills the process with `SIGILL` without running any destructors. Most of the library's panics print a message to standard error, but `panic!` and `assert!` generally only do so in crates that use the Rust dialect. A stack overflow kills the process with `SIGTRAP`, after writing a line to standard error that
+names the stack limit and how to raise it. Running out of heap does the same, with a line that names
+the heap instead, and a limit that is neither, such as table space, gets a generic line that names
+neither.
 
 ### Monomorphization is optional
 

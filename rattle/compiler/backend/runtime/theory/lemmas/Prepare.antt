@@ -16,7 +16,8 @@ from Rattle.object.types use
     symbol-Runtime as Runtime, symbol-Symbol as Symbol, symbol-Symbol as Symbols
 from Rattle.runtime.specs.Inputs use bounds_symbol
 from Rattle.runtime.specs.Launch use StartCode, UsesMemory, max_stack
-from Rattle.runtime.specs.Object use breakpoint, ignore_action
+from Rattle.runtime.specs.Object use
+    heap_overflow_code, ignore_action, overflow_code, stack_overflow_code
 from Rattle.runtime.specs.Routines use CallsMain
 from Rattle.runtime_theory.specs.Built use
     first_local, locals_start, region_size_for, settings_address
@@ -124,7 +125,15 @@ mod _ (chip : Chip) (abi : Running.Abi chip) (host : Host (processor_of chip abi
           (StartCode has_clock main default tables (pos reserve) Fills)
     pub is_at : chip.program_counter registers ≡ linked.address (Symbols.Runtime Runtime.Start)
     pub overflow :
-        HasText linked.text (linked.address (Symbols.Runtime Runtime.Overflow)) breakpoint.bytes
+        HasText linked.text (linked.address (Symbols.Runtime Runtime.Overflow)) overflow_code.bytes
+    pub heap_overflow :
+        HasText linked.text
+          (linked.address (Symbols.Runtime Runtime.HeapOverflow))
+          heap_overflow_code.bytes
+    pub stack_overflow :
+        HasText linked.text
+          (linked.address (Symbols.Runtime Runtime.StackOverflow))
+          stack_overflow_code.bytes
     pub action :
         HasText linked.text
           (linked.address (Symbols.Runtime Runtime.IgnoreAction))

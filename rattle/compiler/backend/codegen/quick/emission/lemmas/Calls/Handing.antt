@@ -345,9 +345,9 @@ mod _ (it : Call) (core : Core) (opened : IsOpen it core) (fits : IsWellFormed c
       let limit = (entry_core it).gpr 15 in
       let flags = compared (core.gpr 4) (core.gpr 15) in
       let tested : Core = set_flags core flags in
-      let abort = it.linked.address (Symbol.Runtime Runtime.Overflow) in
+      let abort = it.linked.address (Symbol.Runtime Runtime.StackOverflow) in
       let next = it.behaves.address (suc (suc line)) in
-      let aborting = branch_to Cond.L (Symbol.Runtime Runtime.Overflow) in
+      let aborting = branch_to Cond.L (Symbol.Runtime Runtime.StackOverflow) in
       let (by_stub, branches) =
         it.behaves.each (suc line) aborting
           (head_is_at it (suc line) aborting [] (tail_is_at it line _ [ aborting ] listed)) tt in

@@ -37,8 +37,13 @@ pub enum Symbol {
 pub enum Runtime {
     /// Where the process starts.
     Start,
-    /// Ends the process when it runs out of room.
+    /// Ends the process when it runs out of room that is neither heap nor stack, such as table
+    /// space. It writes a generic message to standard error first.
     Overflow,
+    /// Ends the process when the heap is exhausted, after writing so to standard error.
+    HeapOverflow,
+    /// Ends the process when the stack is exhausted, after writing so to standard error.
+    StackOverflow,
     Panic,
     MapPages,
     UnmapPages,
@@ -182,14 +187,16 @@ impl Runtime {
             Runtime::Wake => 6,
             Runtime::Copy => 7,
             Runtime::Settings => 8,
-            Runtime::SystemCall(id) => 15 + 2 * id.to_bits() as u128,
-            Runtime::Table(index) => 16 + 2 * index as u128,
+            Runtime::SystemCall(id) => 17 + 2 * id.to_bits() as u128,
+            Runtime::Table(index) => 18 + 2 * index as u128,
             Runtime::IgnoreAction => 9,
             Runtime::Panic => 10,
             Runtime::Fill => 11,
             Runtime::Compare => 12,
             Runtime::RemapPages => 13,
             Runtime::Remainder => 14,
+            Runtime::HeapOverflow => 15,
+            Runtime::StackOverflow => 16,
         }
     }
 }
@@ -222,6 +229,8 @@ impl Encode for Runtime {
             Runtime::Compare => 14u8.encode(out),
             Runtime::RemapPages => 15u8.encode(out),
             Runtime::Remainder => 16u8.encode(out),
+            Runtime::HeapOverflow => 17u8.encode(out),
+            Runtime::StackOverflow => 18u8.encode(out),
         }
     }
 
@@ -244,6 +253,8 @@ impl Encode for Runtime {
             14 => Ok(Runtime::Compare),
             15 => Ok(Runtime::RemapPages),
             16 => Ok(Runtime::Remainder),
+            17 => Ok(Runtime::HeapOverflow),
+            18 => Ok(Runtime::StackOverflow),
             _ => Err(input.error(DecodeErrorKind::InvalidValue)),
         }
     }

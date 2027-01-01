@@ -16,8 +16,9 @@ ghost { from Rattle.assembler.types use Ud2 };
 ghost { from Rattle.runtime.specs.Launch use StartCode };
 ghost {
   from Rattle.runtime.specs.Object use
-    CountsReserve, HasAllowedCalls, HasReport, IsRoutineOf, IsRuntimeWith, IsSettings, breakpoint,
-    call_named as call_named_, ignore_action, routine_for, wanted_by, wants_clock
+    CountsReserve, HasAllowedCalls, HasReport, IsRoutineOf, IsRuntimeWith, IsSettings,
+    call_named as call_named_, heap_overflow_code, ignore_action, message_code, overflow_code,
+    routine_for, stack_overflow_code, wanted_by, wants_clock
 };
 ghost { from Rattle.runtime.specs.Routines use AreFew, ClearsIfOdd, FillsTables };
 ghost { from Rattle.runtime.specs.Vdso use CallCode };
@@ -157,7 +158,13 @@ fn with_start(
 {
     let mut definitions = vec![
         routine(Runtime::Start, "_start", start),
-        routine(Runtime::Overflow, "_overflow", breakpoint()),
+        routine(Runtime::Overflow, "_overflow", overflow()),
+        routine(Runtime::HeapOverflow, "_heap_overflow", heap_overflow()),
+        routine(
+            Runtime::StackOverflow,
+            "_stack_overflow",
+            stack_overflow(),
+        ),
         routine(Runtime::MapPages, "_map_pages", pages::map(reserve as i32)),
         routine(Runtime::UnmapPages, "_unmap_pages", pages::unmap()),
         routine(Runtime::Spawn, "_spawn", thread::spawn(reserve as i32)),
@@ -221,12 +228,53 @@ fn ud2() -> Code
     asm.finish_short()
 }
 
-/// `int3` kills the process with SIGTRAP, so an overflow can't be mistaken for a panic. A `ud2`
-/// follows it, in case a debugger goes on.
-fn breakpoint() -> Code
-    ensures { result ≡ breakpoint }
+/// The trap for a limit that is neither heap nor stack, such as table space.
+fn overflow() -> Code
+    ensures { result ≡ overflow_code }
 {
-    Code::new(vec![0xcc, 0x0f, 0x0b], Vec::new())
+    message_code("rattle: a resource limit was reached; aborting\n")
+}
+
+fn heap_overflow() -> Code
+    ensures { result ≡ heap_overflow_code }
+{
+    message_code(
+        "rattle: out of memory: heap exhausted; raise the memory limit (ulimit -v or ulimit -d) or make more memory available\n",
+    )
+}
+
+fn stack_overflow() -> Code
+    ensures { result ≡ stack_overflow_code }
+{
+    message_code(
+        "rattle: stack overflow: stack limit reached; raise ulimit -s, or link with a larger --stack-size (stack_size in rattle_binary)\n",
+    )
+}
+
+/// Writes `message` to standard error, then traps. The code uses no stack and allocates nothing,
+/// so it works when the heap or the stack is exhausted, and it retries after a partial write. An
+/// `int3` kills the process with SIGTRAP, so an overflow can't be mistaken for a panic, and a
+/// `ud2` follows it in case a debugger goes on. The message is at most 255 bytes, so its length
+/// fits in the one byte that the code leaves for it.
+fn message_code(message: &str) -> Code
+    requires { length message.now ≤ 255 }
+    ensures { result ≡ message_code message.now }
+{
+    let mut bytes = vec![
+        0xbf, 2, 0, 0, 0, // mov edi, 2
+        0x48, 0x8d, 0x35, 28, 0, 0, 0, // lea rsi, [rip + 28]
+        0xba, message.len() as u8, 0, 0, 0, // mov edx, message.len()
+        0xb8, 1, 0, 0, 0, // mov eax, 1 (write)
+        0x0f, 0x05, // syscall
+        0x48, 0x85, 0xc0, // test rax, rax
+        0x7e, 8, // jle trap
+        0x48, 0x01, 0xc6, // add rsi, rax
+        0x48, 0x29, 0xc2, // sub rdx, rax
+        0x75, 0xec, // jnz write
+        0xcc, 0x0f, 0x0b, // trap: int3; ud2
+    ];
+    bytes.extend_from_slice(message.as_bytes());
+    Code::new(bytes, Vec::new())
 }
 
 /// A `struct sigaction` whose handler is `SIG_IGN`. It lies among the code, which never changes.

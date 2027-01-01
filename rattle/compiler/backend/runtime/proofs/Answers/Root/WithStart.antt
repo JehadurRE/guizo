@@ -10,7 +10,8 @@ from Rattle.object.specs.Object use Definition
 use Rattle.runtime.crate.needs {𝓁} as goal
 from Rattle.runtime.specs.Lemmas.Lists use any_back, any_front
 from Rattle.runtime.specs.Object use
-    HasAllowedCalls, IsCall, IsReport, breakpoint, ignore_action, routine_for, wanted_by
+    HasAllowedCalls, IsCall, IsReport, heap_overflow_code, ignore_action, overflow_code,
+    routine_for, stack_overflow_code, wanted_by
 from RattleLemmas.Proofs.Rules use elements
 from RattleLinux.Proofs use call_table
 from RattleLinux.SystemCalls use allowed
@@ -52,32 +53,40 @@ with_start-returns known = λ _ meets counts.
         start = (0, known.vec!routine.result, omega, refl, known.vec!routine.ensures.value _ meets);
         overflow = (1, known.vec!routine-2.result, omega, refl,
             known.vec!routine-2.ensures.value _
-              (rw known.vec!breakpoint.ensures.value (contains_itself breakpoint)));
-        map = (2, known.vec!routine-3.result, omega, refl,
-            known.vec!routine-3.ensures.value _ known.vec!map.ensures.value);
-        unmap = (3, known.vec!routine-4.result, omega, refl,
-            known.vec!routine-4.ensures.value _ known.vec!unmap.ensures.value);
-        spawn = (4, known.vec!routine-5.result, omega, refl,
-            known.vec!routine-5.ensures.value _ known.vec!spawn.ensures.value);
-        wait = (5, known.vec!routine-6.result, omega, refl,
-            known.vec!routine-6.ensures.value _ known.vec!wait.ensures.value);
-        wake = (6, known.vec!routine-7.result, omega, refl,
-            known.vec!routine-7.ensures.value _ known.vec!wake.ensures.value);
-        action = (7, known.vec!routine-8.result, omega, refl,
-            known.vec!routine-8.ensures.value _
+              (rw known.vec!overflow.ensures.value (contains_itself overflow_code)));
+        heap_overflow = (2, known.vec!routine-3.result, omega, refl,
+            known.vec!routine-3.ensures.value _
+              (rw known.vec!heap_overflow.ensures.value
+                (contains_itself heap_overflow_code)));
+        stack_overflow = (3, known.vec!routine-4.result, omega, refl,
+            known.vec!routine-4.ensures.value _
+              (rw known.vec!stack_overflow.ensures.value
+                (contains_itself stack_overflow_code)));
+        map = (4, known.vec!routine-5.result, omega, refl,
+            known.vec!routine-5.ensures.value _ known.vec!map.ensures.value);
+        unmap = (5, known.vec!routine-6.result, omega, refl,
+            known.vec!routine-6.ensures.value _ known.vec!unmap.ensures.value);
+        spawn = (6, known.vec!routine-7.result, omega, refl,
+            known.vec!routine-7.ensures.value _ known.vec!spawn.ensures.value);
+        wait = (7, known.vec!routine-8.result, omega, refl,
+            known.vec!routine-8.ensures.value _ known.vec!wait.ensures.value);
+        wake = (8, known.vec!routine-9.result, omega, refl,
+            known.vec!routine-9.ensures.value _ known.vec!wake.ensures.value);
+        action = (9, known.vec!routine-10.result, omega, refl,
+            known.vec!routine-10.ensures.value _
               (rw known.vec!ignore_action.ensures.value (contains_itself ignore_action)));
-        panic = (8, known.vec!routine-9.result, omega, refl,
-            known.vec!routine-9.ensures.value _ known.vec!ud2.ensures.value);
-        remap = (9, known.vec!routine-10.result, omega, refl,
-            known.vec!routine-10.ensures.value _ known.vec!remap.ensures.value);
+        panic = (10, known.vec!routine-11.result, omega, refl,
+            known.vec!routine-11.ensures.value _ known.vec!ud2.ensures.value);
+        remap = (11, known.vec!routine-12.result, omega, refl,
+            known.vec!routine-12.ensures.value _ known.vec!remap.ensures.value);
         report = λ is_wanted.
             any_front IsReport (first ++ report) known.system_calls.result
               (any_back IsReport first report (known.report_if_wanted.ensures.value is_wanted));
         calls =
             after_others (wanted_by known.args.calls.now) (first ++ report)
               known.system_calls.result known.system_calls.ensures.value;
-        settings = (10, known.vec!settings.result, omega, refl, known.vec!settings.ensures.value);
-        input_bounds = (11, known.vec!bounds.result, omega, refl, known.vec!bounds.ensures.value);
+        settings = (12, known.vec!settings.result, omega, refl, known.vec!settings.ensures.value);
+        input_bounds = (13, known.vec!bounds.result, omega, refl, known.vec!bounds.ensures.value);
         reserve_fits = known.requires.0;
         counts_reserve = counts;
       },

@@ -294,7 +294,7 @@ fn check_stack(asm: &mut Assembler)
     ensures settles { SettlesWithin asm.old asm.new 128 }
 {
     asm.emit(Alu(AluOp::Cmp, Rsp, Reg(R15)));
-    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::Overflow));
+    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::StackOverflow));
 }
 
 /// `rsp` moves only after the test, so that a signal's handler never runs far off the stack.
@@ -303,7 +303,7 @@ fn lower_stack(asm: &mut Assembler, to: Register)
     ensures settles { SettlesWithin asm.old asm.new 128 }
 {
     asm.emit(Alu(AluOp::Cmp, to, Reg(R15)));
-    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::Overflow));
+    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::StackOverflow));
     asm.emit(Mov(Rsp, Reg(to)));
 }
 
@@ -501,7 +501,7 @@ fn lower(asm: &mut Assembler, slot: i32)
     asm.emit(Mov(Rcx, Reg(R10)));
 
     asm.emit(Alu(AluOp::Cmp, R11, Reg(R15)));
-    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::Overflow));
+    asm.refer(JumpIf(Condition::Less), Symbol::Runtime(Runtime::StackOverflow));
     asm.bind(finished);
 }
 

@@ -87,7 +87,7 @@ fn abort_below_limit(lines: &mut Vec<Line>, register: Reg)
     }));
     lines.push(Line::BranchTo(
         Cond::L,
-        Referent::Symbol(Symbol::Runtime(Runtime::Overflow)),
+        Referent::Symbol(Symbol::Runtime(Runtime::StackOverflow)),
     ));
 }
 

@@ -56,14 +56,14 @@ CallRuntime routine = RefersToSymbol Call (Symbol.Runtime routine)
 
 abbrev pub CheckStack : Fragment
 CheckStack =
-    Is (Alu Cmp Rsp (Reg R15)) ▹ RefersToSymbol (JumpIf Less) (Symbol.Runtime Runtime.Overflow)
+    Is (Alu Cmp Rsp (Reg R15)) ▹ RefersToSymbol (JumpIf Less) (Symbol.Runtime Runtime.StackOverflow)
 
 -- Here `rsp` moves only after the test, so a signal's handler doesn't run off the stack. Room for a call's
 -- arguments is taken first, and then tested by `CheckStack`.
 abbrev pub LowerStack : Register → Fragment
 LowerStack r =
     Is (Alu Cmp r (Reg R15))
-    ▹ RefersToSymbol (JumpIf Less) (Symbol.Runtime Runtime.Overflow)
+    ▹ RefersToSymbol (JumpIf Less) (Symbol.Runtime Runtime.StackOverflow)
     ▹ Is (Mov Rsp (Reg r))
 
 -- ## Scalars

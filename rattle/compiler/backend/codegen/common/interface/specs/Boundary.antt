@@ -62,7 +62,7 @@ mod _ {scene : Scene} (frame : Frame scene) where
 
   -- The code found too little stack.
   pub record Overflows (cpu : CpuOf scene) : Type 0 where
-    pub is_at : pc scene cpu ≡ scene.linked.address (Symbol.Runtime Runtime.Overflow)
+    pub is_at : pc scene cpu ≡ scene.linked.address (Symbol.Runtime Runtime.StackOverflow)
 
   -- The prologue made the frame. The area holds any bytes.
   pub record HasOpened (cpu : CpuOf scene) : Type 0 where

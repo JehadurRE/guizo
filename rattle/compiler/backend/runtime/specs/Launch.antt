@@ -10,7 +10,7 @@ from Rattle.assembler.types use
     Above, Add, Alu, Below, Bits64, Bits8, Cmov, Cmp, Equal, Imm, Jump, JumpIf, Lea, Less, Load,
     Mem, Mov, MovAbs, NotEqual, R10, R12, R13, R14, R8, R9, Rax, Rbp, Rbx, Rcx, Rdi, Rdx, Reg, Rsi,
     Rsp, ShiftImm, Shr, Store, Sub
-from Rattle.object.types use Overflow, symbol-Symbol as Symbol, symbol-Symbol as Symbols
+from Rattle.object.types use StackOverflow, symbol-Symbol as Symbol, symbol-Symbol as Symbols
 from Rattle.runtime.specs.Inputs use RecordsBounds
 from Rattle.runtime.specs.Routines use
     Calls, LoadsSettings, RoundsDownToPages, RunsMain, offset_from
@@ -136,7 +136,7 @@ RecordsSettings tables =
     ▹ Is (Store Bits64 (offset_from Rdi (pos 16)) R12)
 
 abbrev pub GivesUp : Fragment
-GivesUp = RefersToSymbol Jump (Symbols.Runtime Overflow)
+GivesUp = RefersToSymbol Jump (Symbols.Runtime StackOverflow)
 
 abbrev pub UsesStack :
     (main : Symbol) (tables : ℕ) (reserve : ℤ) (Fills : Fragment) (failed : Label) → Fragment

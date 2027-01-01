@@ -16,7 +16,8 @@ from Rattle.linux.specs.Lemmas.Clock use Clock, clock_service
 from Rattle.linux.specs.Lemmas.Listed use list_service
 from Rattle.linux.specs.Lemmas.Operands use service_for
 from Rattle.linux.specs.Observe use is_page_advice
-from Rattle.runtime.specs.Object use breakpoint, ignore_action
+from Rattle.runtime.specs.Object use
+    heap_overflow_code, ignore_action, overflow_code, stack_overflow_code
 from Rattle.x64_refinement.specs.Convention use callee_saved
 from RattleBehavior.Behavior use exited, overflowed, panicked
 from RattleFunction.Processor use Cpu, Image, Rights
@@ -112,7 +113,9 @@ pub record IsLinux (chip : Chip) (abi : Running.Abi chip) (kernel : Kernel (proc
       → kernel.service_at registers ≡ some (ends_process panicked)
   pub overflows : (registers : chip.Registers) (pc : ℕ) (linked : Linked)
       → HasCode image linked
-      → HasText linked.text pc breakpoint.bytes
+      → HasText linked.text pc overflow_code.bytes
+        ⊎ HasText linked.text pc heap_overflow_code.bytes
+        ⊎ HasText linked.text pc stack_overflow_code.bytes
       → chip.program_counter registers ≡ pc
       → kernel.service_at registers ≡ some (ends_process overflowed)
   pub serves : (registers : chip.Registers) (pc : ℕ) (words : List ℕ) (service : Service)

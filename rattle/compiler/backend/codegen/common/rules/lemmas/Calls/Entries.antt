@@ -259,7 +259,7 @@ mod _ (this : Activation) (now : MirState) (bytes : Bytes) (row : Names.Callee)
   Overflows =
       IsReadyFor this.frame row words row.action (may_read this.scene now) bytes
       × (destination this.frame row words row.action bytes
-          ≡ this.scene.linked.address (Symbol.Runtime Runtime.Overflow))
+          ≡ this.scene.linked.address (Symbol.Runtime Runtime.StackOverflow))
 
   pub enters_descriptor : (origin : ℕ) (callee : Callee) (result : Concrete)
       → Sees this now
