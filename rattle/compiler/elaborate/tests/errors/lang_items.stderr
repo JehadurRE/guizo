@@ -1,10 +1,10 @@
-error: this needs the lang item `fn_once`
+error: this needs the lang item `fn_once`, which no crate given to this step defines; pass the interface of the library crate that defines it with `--interface` (a Bazel crate depends on `core` by default)
   --> lang_items.rt:10:14
    |
 10 |     let _f = || 1u8;
    |              ^^^^^^
 
-error: this needs the lang item `deref_mut`
+error: this needs the lang item `deref_mut`, which no crate given to this step defines; pass the interface of the library crate that defines it with `--interface` (a Bazel crate depends on `core` by default)
   --> lang_items.rt:25:7
    |
 25 |     **pointer = 1;

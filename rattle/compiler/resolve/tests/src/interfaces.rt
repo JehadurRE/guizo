@@ -25,6 +25,42 @@ fn an_interface_reads_back() {
     assert!(Interface::from_bytes(core().to_bytes()).is_ok_and(|it| it.is_same(&core())));
 }
 
+/// A slice reference is the `ref_slice` lang item, so its signature needs the crate that
+/// defines that item; given it, the interface serves a dependent with the same signatures.
+#[test]
+fn slice_signatures_need_core_and_then_serve_dependents() {
+    let core = core_with("#[lang = \"mut_slice\"] pub struct MutSlice<'a, T>(*mut T, usize);");
+    let text = "pub fn f(xs: &[u32]) -> u32 { 0 } \
+                pub fn g<'a>(xs: &'a [u8]) -> &'a [u8] { xs } \
+                pub fn m(xs: &mut [u32]) {} \
+                pub fn plain() -> u32 { 7 }";
+
+    let (_definitions, errors) = resolve("a", text, &[]);
+    assert!(matches!(
+        errors.first(),
+        Some(it) if it.error == Error::MissingLangItem(types::LangItem::RefSlice)
+    ));
+    assert!(
+        errors
+            .first()
+            .is_some_and(|it| it.error.message().contains("--interface"))
+    );
+    accepted("a", "pub fn plain() -> u32 { 7 }", &[]);
+
+    let given = [core];
+    let interface = Interface::beside(&accepted("a", text, &given), &given, &pool::Pool::new(1));
+    let read = Interface::from_bytes(interface.to_bytes())
+        .unwrap_or_else(|_| panic!("the interface reads back"));
+    assert!(read.is_same(&interface));
+    accepted(
+        "b",
+        "pub fn use_it(xs: &[u32]) -> u32 { a::f(xs) } \
+         pub fn bytes<'a>(xs: &'a [u8]) -> &'a [u8] { a::g(xs) } \
+         pub fn plain() -> u32 { a::plain() }",
+        &[given[0].clone(), read],
+    );
+}
+
 #[test]
 fn a_file_serves_as_its_interface_does() {
     // Only a library's paths are in columns.

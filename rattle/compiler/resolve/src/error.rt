@@ -400,10 +400,11 @@ impl Error {
             Error::DanglingMention =>
                 "compiler bug: an item mentions something that wasn't resolved; please report it",
             Error::LangItemKind => "an item is of the wrong kind for its `#[lang]`",
-            Error::OtherCore =>
-                "a dependency was built against a `core` that this crate isn't given",
-            Error::OtherStd =>
-                "a dependency's public items use `std`, so this crate has to depend on the same `std`",
+            Error::OtherCore => "a dependency was built against a `core` that this crate \
+                isn't given; pass that `core`'s interface with `--interface`, or depend on \
+                `core` in Bazel",
+            Error::OtherStd => "a dependency's public items use `std`, so this crate has to \
+                depend on the same `std`; pass that `std`'s interface with `--interface`",
             Error::IdCollision => "two paths have the same hash",
             Error::Unavailable | Error::Awaits(_) =>
                 "this depends on itself, or on an item that has an error",
@@ -414,7 +415,12 @@ impl Error {
             Error::Reached(limit) => limit.message(),
             Error::Syntax(_) => "this item has a syntax error",
             Error::MissingLangItem(lang) => {
-                return format!("this needs the lang item `{}`", lang.name());
+                return format!(
+                    "this needs the lang item `{}`, which no crate given to this step \
+                     defines; pass the interface of the library crate that defines it with \
+                     `--interface` (a Bazel crate depends on `core` by default)",
+                    lang.name()
+                );
             }
             Error::Unsupported(feature) => return format!("not supported yet: {}", feature.name()),
         })

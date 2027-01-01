@@ -27,6 +27,12 @@ pub fn compile_error(error: &Error) -> String {
         Error::Resolve(error) => error.message(),
         Error::Traits(error, about) => with_name(trait_error(*error), about),
         Error::Types(message) => message.clone(),
+        Error::Elaborate(elaborate::Error::MissingLangItem(lang), _) => format!(
+            "this needs the lang item `{}`, which no crate given to this step defines; \
+             pass the interface of the library crate that defines it with `--interface` \
+             (a Bazel crate depends on `core` by default)",
+            lang.name()
+        ),
         Error::Elaborate(error, about) => with_name(elaborate_error(*error), about),
         Error::MissingVariants {
             names,
@@ -396,7 +402,10 @@ fn lower_error(error: lower::Error) -> String {
 
     match error {
         Error::MissingLangItem(item) => format!(
-            "no crate defines the lang item `{item:?}`, so this may need to depend on `std`"
+            "this needs the lang item `{}`, which no crate given to this step defines; \
+             pass the interface of the library crate that defines it with `--interface` \
+             (a Bazel crate depends on `core` by default)",
+            item.name()
         ),
         Error::TooManyGenerics => format!(
             "this has more than {} generic parameters, counting bounds and closures' captures",

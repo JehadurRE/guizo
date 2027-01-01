@@ -29,6 +29,7 @@ _CORE = ["//library/core:core_files"]
         ("futures", "medium", _CORE),
         ("hidden", "large", []),
         ("hypotheses", "medium", []),
+        ("interface_slices", "medium", _CORE),
         ("imports", "medium", []),
         ("inherited", "medium", []),
         ("large", "medium", []),
