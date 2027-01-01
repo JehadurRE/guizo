@@ -51,8 +51,11 @@ options:
   --edition CRATE/YEAR      the edition of that crate's `.rs` files; before 2024, some temporaries
                             end later, and nothing else changes
   --env CRATE/NAME=VALUE    what `env!(\"NAME\")` gives in that crate
-  --interface FILE          the interface of a dependency
-  --codegen-interface FILE  the codegen interface of a dependency
+  --interface FILE          the interface of a dependency; a verdict instead checks it against
+                            the interface that a theorem given to it records, its own crate's
+                            included, and needs no `--contracts` beside it
+  --codegen-interface FILE  the codegen interface of a dependency, or one for a verdict to
+                            check in the same way
   --codegen-output FILE     where the interface step also writes the codegen interface
   --export-output FILE      where the bodies step also writes what `export` would
   --image FILE              what the system's linker made of the imports, foreign code and libc
@@ -70,7 +73,8 @@ options:
   --mir                     make a verdict write the MIR that it verified, in place of an executable;
                             `verified compile` reads that file
   --checked-logic FOLDER    the output of the logic step
-  --contracts FILE          the contracts of a crate below; given its own, a theorem reuses them
+  --contracts FILE          the contracts of a crate below; given its own, a theorem reuses
+                            them, and a verdict checks that a theorem given to it records them
   --antt NAME=FILE          a file of specs/ or proofs/, like Lib.antt=specs/Lib.antt;
                             proofs/Impls.antt goes with the specs, as ../proofs/Impls.antt
   --spec NAME=FILE          a file of specs/, for a theorem that isn't given its own contracts

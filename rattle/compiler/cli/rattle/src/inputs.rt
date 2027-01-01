@@ -224,6 +224,45 @@ impl Inputs {
         Ok(())
     }
 
+    /// Fails if an interface given to a verdict isn't the one that a theorem records. A theorem
+    /// records its own crate's two interfaces, and those of the dependencies that it read, so a
+    /// standalone crate's interface can be checked there without being a dependency of its theorem.
+    #[never_panics]
+    pub fn check_given_interface(
+        path: &str,
+        krate: &Name,
+        checksum: u64,
+        theorems: &[Inputs],
+    ) -> Result<(), String> {
+        if theorems.iter().any(|it| {
+            has(&it.own_interfaces, krate, checksum)
+                || has(&it.read_interfaces, krate, checksum)
+        }) {
+            return Ok(());
+        }
+        if recorded(krate, theorems) {
+            return Err(format!(
+                "error: {path} doesn't match the interface of `{}` that a theorem given to this step records\n    make both from the same source, with the same options and `--codegen-interface`s",
+                krate.as_str()
+            ));
+        }
+        Err(unrecorded(path, krate))
+    }
+
+    /// Fails if contracts given to a verdict are of a crate that no theorem given to it records.
+    #[never_panics]
+    pub fn check_given_contracts(
+        path: &str,
+        krate: &str,
+        theorems: &[Inputs],
+    ) -> Result<(), String> {
+        let krate = Name::new(krate);
+        if recorded(&krate, theorems) {
+            return Ok(());
+        }
+        Err(unrecorded(path, &krate))
+    }
+
     #[never_panics]
     pub fn into_stored(self) -> StoredInputs {
         let Inputs {
@@ -263,6 +302,27 @@ impl Inputs {
 #[never_panics]
 fn has(all: &Checksums, name: &Name, sum: u64) -> bool {
     all.as_slice().iter().any(|it| it.1 == sum && it.0 == *name)
+}
+
+/// Whether a theorem records an interface of this crate, its own or one that it read. A theorem
+/// that was `--untracked` records none.
+#[never_panics]
+fn recorded(krate: &Name, theorems: &[Inputs]) -> bool {
+    theorems.iter().any(|it| {
+        it.own_interfaces
+            .as_slice()
+            .iter()
+            .chain(it.read_interfaces.as_slice())
+            .any(|entry| entry.0 == *krate)
+    })
+}
+
+#[never_panics]
+fn unrecorded(path: &str, krate: &Name) -> String {
+    format!(
+        "error: {path} is of `{}`, which no theorem given to this step records\n    give that crate's theorem first, made without `--untracked`, or leave this file out",
+        krate.as_str()
+    )
 }
 
 /// The checksum of the options that change what a crate's source means, in whichever order they come.

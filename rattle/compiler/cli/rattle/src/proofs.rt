@@ -13,7 +13,7 @@ use crate::inputs::{Inputs, StoredInputs};
 use crate::sources::Sources;
 use antt::{Interface, StoredInterface};
 use base::{IdVec, Name};
-use cli::arguments::{Arguments, name_and_path};
+use cli::arguments::{Arguments, Step, name_and_path};
 use cli::disk::Summed;
 use cli::header::{self, Kind};
 use cli::steps::{open_summed, whole_crate};
@@ -524,7 +524,7 @@ pub fn verdict(arguments: &Arguments<'_>, pool: &Pool) -> Result<(), String>
             arguments.limits,
             arguments.uses_avx512,
         )
-        .map_err(without_sources)?;
+        .map_err(|errors| with_link_hint(without_sources(errors)))?;
 
     crate::assembly::check_references(&verdict)?;
     let described = prover
@@ -574,7 +574,41 @@ fn read_theorems(
     for (path, inputs) in arguments.inputs.iter().zip(&made_from) {
         inputs.check_interfaces(path, &made_from)?;
     }
+
+    // A verdict links theorems, as Bazel gives it every crate below the program. An interface or
+    // contracts file given to it proves nothing by itself, so it is only checked against what
+    // those theorems record, and a stale or unrecorded one is refused instead of ignored.
+    for path in &arguments.interfaces {
+        check_given_interface(path, Kind::Interface, &made_from)?;
+    }
+    for path in &arguments.codegen_interfaces {
+        check_given_interface(path, Kind::CodegenInterface, &made_from)?;
+    }
+    for path in &arguments.contracts {
+        let (_, contracts, _) = read_before::<Contracts>(arguments, known, path)?;
+        Inputs::check_given_contracts(path, contracts.krate(), &made_from)?;
+    }
     Ok((all_layers(crates), proved, ids))
+}
+
+#[never_panics]
+#[unconfined]
+fn check_given_interface(path: &str, kind: Kind, theorems: &[Inputs]) -> Result<(), String> {
+    let summed = Summed::new(path, &disk::read(path)?, kind)?;
+    Inputs::check_given_interface(path, &summed.krate, summed.of_contents, theorems)
+}
+
+/// The records of the theorems that were given don't close over a crate below one of them. Its
+/// interface and contracts don't prove it, so say what does.
+#[never_panics]
+fn with_link_hint(message: String) -> String {
+    if message.contains("read an interface that no step wrote") {
+        format!(
+            "{message}\n    give the theorem of each crate below this one first, as a Bazel build does"
+        )
+    } else {
+        message
+    }
 }
 
 /// For a program that calls foreign code.
@@ -587,7 +621,7 @@ pub fn conditional_verdict(arguments: &Arguments<'_>, pool: &Pool) -> Result<(),
 
     let verdict = prover
         .check_assuming(theorems, &proved, arguments.crate_name, arguments.limits)
-        .map_err(without_sources)?;
+        .map_err(|errors| with_link_hint(without_sources(errors)))?;
 
     let described = prover
         .describe_axioms(verdict.axioms())
@@ -697,7 +731,11 @@ fn start(arguments: &Arguments<'_>) -> Result<(Prover, KnownLogic), String>
     panics_only_if { AnttMayPanic }
 {
     base::start_claims();
-    if arguments.contracts.len() < arguments.interfaces.len() {
+    // A verdict only checks an interface against the theorems that it links, so it needs no
+    // contracts beside one. The other steps read a dependency's contracts with its interface.
+    if !matches!(arguments.step, Step::Verdict)
+        && arguments.contracts.len() < arguments.interfaces.len()
+    {
         return Err(String::from("error: this step needs `--contracts` for each `--interface`"));
     }
 

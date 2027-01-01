@@ -132,7 +132,7 @@ pub struct Summed {
 }
 
 impl Summed {
-    pub(crate) fn new(path: &str, file: &[u8], kind: Kind) -> Result<Self, String> {
+    pub fn new(path: &str, file: &[u8], kind: Kind) -> Result<Self, String> {
         let (versions, contents) = header::check(path, file, kind)?;
         Ok(Summed {
             path: String::from(path),
